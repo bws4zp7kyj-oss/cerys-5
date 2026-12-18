@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CERYS-5 ORBIT // FEST DER HEIMKEHR</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            hud: {
+              bg: '#070b12',
+              panel: '#0d1522',
+              panelAlt: '#121d30',
+              border: '#1f334d',
+              cyan: '#38bdf8',
+              amber: '#f59e0b',
+              emerald: '#34d399',
+              rose: '#fb7185',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Subtile HUD-Raster- und Scanline-Optik ohne Lesbarkeit zu beeinträchtigen */
+    body {
+      background-color: #070b12;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.08), transparent 55%),
+        linear-gradient(to right, rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 32px 32px, 32px 32px;
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+
+    .hud-frame {
+      position: relative;
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      background: linear-gradient(180deg, rgba(13, 21, 34, 0.94) 0%, rgba(9, 15, 25, 0.96) 100%);
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.7), 0 14px 36px -14px rgba(0, 0, 0, 0.75);
+    }
+
+    .hud-frame-amber {
+      border-color: rgba(245, 158, 11, 0.35);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.1), 0 14px 36px -14px rgba(0, 0, 0, 0.75);
+    }
+
+    .tab-active {
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.2) 0%, rgba(56, 189, 248, 0.08) 100%);
+      border-color: rgba(56, 189, 248, 0.75);
+      color: #e0f2fe;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.16);
+    }
+
+    .tab-active-amber {
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.22) 0%, rgba(245, 158, 11, 0.08) 100%);
+      border-color: rgba(245, 158, 11, 0.75);
+      color: #fef3c7;
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.16);
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #0b121e;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #223854;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans antialiased selection:bg-sky-500/30 selection:text-sky-100">
+  <!-- Haupt-Container -->
+  <div class="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
+
+    <!-- 1. Top Header & Rollen-Navigation -->
+    <header class="hud-frame rounded-2xl p-4 sm:p-6 mb-6">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between border-b border-slate-800/90 pb-4">
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-mono uppercase tracking-widest text-sky-400">
+            <span class="inline-flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>Orbital-Terminal // Sektor Cerys-5</span>
+            <span class="text-slate-600">|</span>
+            <span class="text-amber-400">Mission: 23.12. – 24.12.</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-white font-mono">
+            CERYS-5 ORBIT <span class="text-sky-400">//</span> FEST DER HEIMKEHR
+          </h1>
+          <p class="text-sm text-slate-300 max-w-3xl">
+            Spoiler-sicheres Handout-Portal für die Spielrunde. Jede Rolle hat ihren eigenen Arbeitsbereich – bitte wechsle nur in dein eigenes Dossier.
+          </p>
+        </div>
+
+        <!-- Status-Badges & Toast-Anzeige -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3 shrink-0">
+          <div class="rounded-xl border border-emerald-500/30 bg-emerald-950/30 px-3 py-2 text-xs font-mono">
+            <div class="text-emerald-400 font-semibold">STATUS: AKTIV</div>
+            <div class="text-slate-300">Sonde HK-2412 Bereit</div>
+          </div>
+          <div class="rounded-xl border border-sky-500/30 bg-sky-950/30 px-3 py-2 text-xs font-mono">
+            <div class="text-sky-400 font-semibold">POPULATION</div>
+            <div class="text-slate-300">300.000 Bewohnende</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rollen- & Bereichs-Tabs -->
+      <nav aria-label="Rollen und Bereiche" class="mt-4 flex flex-wrap gap-2" id="tab-bar">
+        <button data-tab="overview" class="tab-btn tab-active rounded-xl border border-slate-700/80 bg-slate-900/70 px-3.5 py-2.5 text-xs sm:text-sm font-mono font-medium text-slate-300 transition hover:border-sky-400/60 hover:text-white min-h-[44px]">
+          Überblick &amp; Station
+        </button>
+        <button data-tab="role-arch" class="tab-btn rounded-xl border border-slate-700/80 bg-slate-900/70 px-3.5 py-2.5 text-xs sm:text-sm font-mono font-medium text-slate-300 transition hover:border-sky-400/60 hover:text-white min-h-[44px]">
+          Rolle 1: Archäologie
+        </button>
+        <button data-tab="role-corp" class="tab-btn rounded-xl border border-slate-700/80 bg-slate-900/70 px-3.5 py-2.5 text-xs sm:text-sm font-mono font-medium text-slate-300 transition hover:border-sky-400/60 hover:text-white min-h-[44px]">
+          Rolle 2: Konzern-Analyst
+        </button>
+        <button data-tab="role-home" class="tab-btn rounded-xl border border-slate-700/80 bg-slate-900/70 px-3.5 py-2.5 text-xs sm:text-sm font-mono font-medium text-slate-300 transition hover:border-emerald-400/60 hover:text-white min-h-[44px]">
+          Rolle 3: Heimkehr-Team
+        </button>
+        <button data-tab="gm-console" class="tab-btn rounded-xl border border-amber-500/30 bg-amber-950/20 px-3.5 py-2.5 text-xs sm:text-sm font-mono font-medium text-amber-300 transition hover:border-amber-400/80 hover:text-amber-100 min-h-[44px]">
+          SL-Konsole (Optional)
+        </button>
+      </nav>
+    </header>
+
+    <!-- Benachrichtigungsleiste (statt alert()) -->
+    <div id="status-toast" class="hidden mb-5 rounded-xl border border-sky-500/40 bg-sky-950/60 px-4 py-3 text-sm font-mono text-sky-100 flex items-center justify-between gap-3">
+      <span id="status-toast-text">Bereit.</span>
+      <button id="toast-close" class="text-xs text-sky-300 hover:text-white px-2 py-1 rounded-lg border border-sky-500/30">OK</button>
+    </div>
+
+    <!-- Hauptinhalt -->
+    <main class="space-y-6">
+
+      <!-- TAB 1: ÜBERBLICK & STATION -->
+      <section id="panel-overview" class="tab-panel space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 hud-frame rounded-2xl p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-lg sm:text-xl font-mono font-semibold text-white">Orbital-Habitat &amp; Planet Cerys-5</h2>
+              <span class="rounded-lg border border-sky-500/30 bg-sky-500/10 px-2.5 py-1 text-xs font-mono text-sky-300">
+                Stil: Nicht-realistische Sci-Fi-Art
+              </span>
+            </div>
+            <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+              Rund <strong class="text-white">300.000 Menschen</strong> leben auf einer gigantischen Raumstation mit Halo-inspirierten horizontalen und vertikalen Gravitationsringen. Die Station schwebt sichtbar im Orbit über dem erdähnlichen Planeten <strong class="text-sky-300">Cerys-5</strong>, dessen Kontinente eine vollständig fiktive Anordnung besitzen – kein Abbild der Erde.
+            </p>
+            <div class="rounded-xl border border-slate-700/80 bg-slate-900/70 p-4 text-xs sm:text-sm text-slate-300 space-y-1.5">
+              <div class="font-mono text-amber-300 uppercase tracking-wider text-xs">Visuelle Framing-Notiz für die Runde</div>
+              <p>
+                Die Darstellungen sind bewusst als stilisierte Sci-Fi-Konzeptgrafiken (nicht fotorealistisch) angelegt, damit Ringarchitektur, künstliche Gravitationsachsen und die fremde Kontinentform von Cerys-5 sofort lesbar bleiben.
+              </p>
+            </div>
+          </div>
+
+          <div class="hud-frame rounded-2xl p-5 sm:p-6 space-y-3">
+            <h3 class="text-base font-mono font-semibold text-sky-300">Zeitstrahl der Festtage</h3>
+            <ul class="space-y-3 text-sm">
+              <li class="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
+                <div class="font-mono text-xs text-amber-400">23. DEZEMBER (VORABEND)</div>
+                <div class="text-slate-200 font-medium">Kalibrierung &amp; Ankunft-Fenster</div>
+                <p class="text-xs text-slate-400 mt-1">Sensoren, Docks und Andachtsdecks werden für das Fest der Heimkehr vorbereitet.</p>
+              </li>
+              <li class="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
+                <div class="font-mono text-xs text-emerald-400">24. DEZEMBER (START)</div>
+                <div class="text-slate-200 font-medium">Beladung der Heimkehr-Sonde</div>
+                <p class="text-xs text-slate-400 mt-1">Kunstdiamanten, Wünsche und Gedenksteine gehen auf die 1-Jahres-Reise zum Erdorbit.</p>
+              </li>
+              <li class="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
+                <div class="font-mono text-xs text-sky-400">23.12. FOLGEJAHR</div>
+                <div class="text-slate-200 font-medium">Erdorbit &amp; Wurmloch-Sprung</div>
+                <p class="text-xs text-slate-400 mt-1">Rückkehr in den Erdorbit und Sprung zurück in den Orbit von Cerys-5.</p>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Galerie / Handout-Slots (Überblick) -->
+        <div class="hud-frame rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h3 class="text-lg font-mono font-semibold text-white">Visuelle Handouts &amp; Stationsansichten</h3>
+              <p class="text-xs sm:text-sm text-slate-400">Klicke auf ein Bild für die Vollbild-Lupe oder lade eigene generierte Bilder in der SL-Konsole bzw. über die Slots hoch.</p>
+            </div>
+            <button id="jump-to-gm-upload" class="rounded-xl border border-amber-500/40 bg-amber-950/30 px-3.5 py-2 text-xs font-mono text-amber-300 hover:bg-amber-900/40 transition min-h-[40px]">
+              Eigene Bilder verwalten →
+            </button>
+          </div>
+          <div id="gallery-overview" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: ROLLE 1 – ARCHÄOLOGIE -->
+      <section id="panel-role-arch" class="tab-panel hidden space-y-6">
+        <div class="hud-frame rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-mono uppercase tracking-widest text-sky-400">Rolle 1 // Mustervergleich &amp; Epochen-Scans</div>
+              <h2 class="text-xl font-mono font-semibold text-white mt-1">Archäologisches Dossier: Zyklische Motive</h2>
+            </div>
+            <span class="rounded-lg border border-sky-500/30 bg-sky-950/40 px-3 py-1 text-xs font-mono text-sky-300">Spoiler-Level: Niedrig</span>
+          </div>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Deine Aufgabe besteht darin, vier historische Scans auf wiederkehrende geometrische und symbolische Muster zu prüfen. Achte besonders auf subtile <strong class="text-white">Helfer-Figuren</strong> am Rand der Reliefs sowie auf <strong class="text-sky-300">Kometen-Symbole</strong>, die in unterschiedlichen Epochen an denselben kalendarischen Schwellen auftauchen.
+          </p>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <article class="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-2">
+              <div class="flex items-center justify-between font-mono text-xs text-amber-300">
+                <span>SCAN 01 // ÄGYPTEN</span>
+                <span>OBJEKT-ID: ARC-EGY</span>
+              </div>
+              <p class="text-sm text-slate-300">Kartuschen-Rand mit Schweif-Glyphe; unterhalb des Hauptzeichens winzige Begleiter mit Lasten.</p>
+              <p class="text-xs font-mono text-sky-300">Rätsel-Prompt: Welche Winkelabweichung zeigt der Schweif im Vergleich zu Scan 02?</p>
+            </article>
+
+            <article class="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-2">
+              <div class="flex items-center justify-between font-mono text-xs text-amber-300">
+                <span>SCAN 02 // MAYA</span>
+                <span>OBJEKT-ID: ARC-MYA</span>
+              </div>
+              <p class="text-sm text-slate-300">Stelen-Fragment mit Sonnenwende-Markern und doppelter Helfer-Reihe an den Seitenstegen.</p>
+              <p class="text-xs font-mono text-sky-300">Rätsel-Prompt: Zählen die Helfer-Figuren dieselben Zyklen wie die Punkte am Rand?</p>
+            </article>
+
+            <article class="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-2">
+              <div class="flex items-center justify-between font-mono text-xs text-amber-300">
+                <span>SCAN 03 // ROM &amp; GRIECHENLAND</span>
+                <span>OBJEKT-ID: ARC-GRC</span>
+              </div>
+              <p class="text-sm text-slate-300">Mosaik- und Münzfragmente mit Strahlenkranz; die Begleiter tragen versiegelte Behälter.</p>
+              <p class="text-xs font-mono text-sky-300">Rätsel-Prompt: Gibt es eine Überschneidung mit den Inschriften der Heimkehr-Sonde?</p>
+            </article>
+
+            <article class="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-2">
+              <div class="flex items-center justify-between font-mono text-xs text-amber-300">
+                <span>SCAN 04 // MITTELALTER</span>
+                <span>OBJEKT-ID: ARC-MED</span>
+              </div>
+              <p class="text-sm text-slate-300">Randilluminationen mit Winterstern-Motiv und grotesken Kleingestalten in den Initialen.</p>
+              <p class="text-xs font-mono text-sky-300">Rätsel-Prompt: Warum wirken die Helfer hier eher wie Mahner als wie Boten?</p>
+            </article>
+          </div>
+        </div>
+
+        <div id="gallery-arch" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- TAB 3: ROLLE 2 – KONZERN-ANALYST -->
+      <section id="panel-role-corp" class="tab-panel hidden space-y-6">
+        <div class="hud-frame hud-frame-amber rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-mono uppercase tracking-widest text-amber-400">Rolle 2 // Geheimauftrag &amp; Telemetrie</div>
+              <h2 class="text-xl font-mono font-semibold text-white mt-1">Konzern-Dossier: Signatur KR4-M-PU5</h2>
+            </div>
+            <span class="rounded-lg border border-amber-500/40 bg-amber-950/50 px-3 py-1 text-xs font-mono text-amber-300">Freigabe: Eingeschränkt</span>
+          </div>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Dein Auftraggeber (Cerys-Terraforming Corp) hat dich mit der Auswertung einer unklassifizierten Telemetrie-Spur beauftragt: <strong class="text-amber-300 font-mono">KR4-M-PU5</strong>. Die Rohdaten zeigen periodische Resonanzspitzen im Erdorbit-Korridor, die nicht mit bekannten Sonden oder Wurmloch-Bojen übereinstimmen.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono text-xs">
+            <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-3">
+              <div class="text-slate-400">SIGNAL-KENNUNG</div>
+              <div class="text-amber-300 text-sm mt-1">KR4-M-PU5</div>
+            </div>
+            <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-3">
+              <div class="text-slate-400">TAKTUNG</div>
+              <div class="text-sky-300 text-sm mt-1">1.08 Hz // Repetitiv</div>
+            </div>
+            <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-3">
+              <div class="text-slate-400">KLASSIFIKATION</div>
+              <div class="text-rose-300 text-sm mt-1">KEIN KLARTEXT-MATCH</div>
+            </div>
+          </div>
+          <div class="rounded-xl border border-amber-500/25 bg-amber-950/20 p-4 text-xs sm:text-sm text-amber-100/90">
+            <strong>Einsatz-Direktive:</strong> Vergleiche die Ankunftszeitfenster von KR4-M-PU5 diskret mit den Logistikdaten der Heimkehr-Sonde, ohne Panik auf den Wohnringen auszulösen.
+          </div>
+        </div>
+
+        <div id="gallery-corp" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- TAB 4: ROLLE 3 – HEIMKEHR-TEAM -->
+      <section id="panel-role-home" class="tab-panel hidden space-y-6">
+        <div class="hud-frame rounded-2xl p-5 sm:p-6 space-y-4 border-emerald-500/30">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-mono uppercase tracking-widest text-emerald-400">Rolle 3 // Missions-Team Heimkehr-Sonde</div>
+              <h2 class="text-xl font-mono font-semibold text-white mt-1">Checkliste: Fest der Heimkehr</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="checklist-progress" class="rounded-lg border border-emerald-500/30 bg-emerald-950/40 px-3 py-1 text-xs font-mono text-emerald-300">0 / 0 erledigt</span>
+              <button id="reset-checklist-btn" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-mono text-slate-200 hover:border-rose-400/60 hover:text-rose-200 transition min-h-[36px]">
+                Reset Checkliste
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-emerald-500/25 bg-emerald-950/20 p-4 text-sm text-slate-200">
+            <span class="font-mono text-xs text-emerald-300 block mb-1">PERSÖNLICHE HOFFNUNG // LOGISTIK-SCHICHT</span>
+            „Hoffentlich ist Cerys-5 bald fertig terraformiert. Durch Zufall bin ich ins Team für die Heimkehr-Sonde gerutscht – morgen am 24.12. schicken wir unsere Erinnerungen auf die Reise, und am 23.12. des nächsten Jahres springt sie per Wurmloch aus dem Erdorbit zurück zu uns.“
+          </div>
+
+          <!-- Interaktive Checkliste (localStorage) -->
+          <div id="checklist-container" class="space-y-3"></div>
+        </div>
+
+        <div id="gallery-home" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- TAB 5: SL-KONSOLE (OPTIONAL) -->
+      <section id="panel-gm-console" class="tab-panel hidden space-y-6">
+        <div class="hud-frame hud-frame-amber rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-mono uppercase tracking-widest text-amber-400">Spielleitung // Lokaler PIN-Schutz</div>
+              <h2 class="text-xl font-mono font-semibold text-white mt-1">SL-Konsole &amp; Handout-Slots</h2>
+            </div>
+            <button id="gm-lock-btn" class="hidden rounded-lg border border-amber-500/40 bg-amber-950/40 px-3 py-1.5 text-xs font-mono text-amber-200 hover:bg-amber-900/50">
+              Sperren
+            </button>
+          </div>
+
+          <p class="text-xs text-amber-200/80 rounded-xl border border-amber-500/25 bg-amber-950/25 p-3">
+            <strong>Hinweis:</strong> Dies ist ausschließlich eine <em>Tisch-Rollenspiel-Sperre</em> im Browser (kein echter Datenschutz oder Kryptoschutz). Standard-PIN: <code class="font-mono text-amber-300">SL2412</code>.
+          </p>
+
+          <!-- PIN-Gate -->
+          <div id="gm-lock-panel" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 max-w-md">
+            <input
+              id="gm-pin-input"
+              type="password"
+              autocomplete="off"
+              placeholder="PIN eingeben (z. B. SL2412)"
+              class="flex-1 rounded-xl border border-slate-700 bg-slate-950/80 px-4 py-2.5 text-sm font-mono text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none min-h-[44px]"
+            />
+            <button id="gm-unlock-btn" class="rounded-xl border border-amber-400/60 bg-amber-500/20 px-5 py-2.5 text-sm font-mono font-semibold text-amber-100 hover:bg-amber-500/30 transition min-h-[44px]">
+              Entsperren
+            </button>
+          </div>
+
+          <!-- Entsperrter SL-Bereich -->
+          <div id="gm-unlocked-panel" class="hidden space-y-6 pt-2">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-2">
+                <h3 class="text-sm font-mono font-semibold text-amber-300">Spielleiter-Notizen (Spoiler)</h3>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  Die wahre Identität hinter <strong>KR4-M-PU5</strong> bleibt bis zum Finale im Dunkeln. Die vier archäologischen Epochen deuten auf wiederkehrende Prüfungszyklen hin, während Rolle 3 emotional an die Sonde gebunden ist.
+                </p>
+              </div>
+              <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-2">
+                <h3 class="text-sm font-mono font-semibold text-sky-300">Reveal-Checkliste für die Session</h3>
+                <ul class="space-y-1.5 text-xs sm:text-sm text-slate-300 list-disc list-inside">
+                  <li>Akt 1: Stationsbild &amp; Rollen-Tabs verteilen</li>
+                  <li>Akt 2: Kometen- und Helfer-Motive aus Rolle 1 abgleichen</li>
+                  <li>Akt 3: Zeitfenster von KR4-M-PU5 mit der Heimkehr-Sonde kreuzen</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Handout Uploader / Slot Manager -->
+            <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-base font-mono font-semibold text-white">Handout-Slot-Manager (Lokaler Upload)</h3>
+                  <p class="text-xs text-slate-400">Lade generierte PNG/JPG/WEBP-Dateien in einen Slot. Bilder bleiben in der Sitzung (und bei kleinen Dateien optional im Browser-Cache).</p>
+                </div>
+                <button id="clear-uploaded-images-btn" class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-mono text-slate-300 hover:border-rose-400/60 hover:text-rose-200">
+                  Uploads zurücksetzen
+                </button>
+              </div>
+              <div id="slot-manager-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Lightbox / Vollbild-Modal -->
+  <div id="lightbox-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/90 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+    <div class="hud-frame rounded-2xl max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between gap-3 border-b border-slate-800 px-4 py-3">
+        <div class="min-w-0">
+          <h3 id="lightbox-title" class="text-sm sm:text-base font-mono font-semibold text-white truncate">Handout</h3>
+          <p id="lightbox-meta" class="text-xs font-mono text-slate-400 truncate"></p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="lightbox-download" download="handout.svg" class="rounded-lg border border-sky-500/40 bg-sky-950/50 px-3 py-1.5 text-xs font-mono text-sky-200 hover:bg-sky-900/60">
+            Download
+          </a>
+          <button id="lightbox-close" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-mono text-slate-200 hover:border-rose-400/60 hover:text-rose-200">
+            Schließen
+          </button>
+        </div>
+      </div>
+      <div class="custom-scroll flex-1 overflow-auto bg-slate-950/80 p-4 flex items-center justify-center">
+        <img id="lightbox-img" src="" alt="" class="max-h-[75vh] w-auto max-w-full rounded-xl border border-slate-800 object-contain transition-transform duration-200" />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Storage-Schlüssel
+      const STORAGE_KEYS = {
+        tab: 'cerys5_active_tab_v1',
+        checklist: 'cerys5_heimkehr_checklist_v1',
+        gmUnlocked: 'cerys5_gm_unlocked_v1',
+        uploads: 'cerys5_handout_uploads_v1'
+      };
+
+      const GM_PIN = 'SL2412';
+
+      // Checklisten-Daten für Rolle 3 (spoilerfrei)
+      const CHECKLIST_ITEMS = [
+        { id: 'prep-dock', phase: '23.12. // Vorbereitung', label: 'Dock-7 Verankerung & Druckstabilität der Heimkehr-Sonde prüfen' },
+        { id: 'prep-nav', phase: '23.12. // Vorbereitung', label: 'Telemetrie-Kurs (Sol-3 → Erdorbit-Wurmlochpunkt) synchronisieren' },
+        { id: 'prep-sanctuary', phase: '23.12. // Vorbereitung', label: 'Andachtsdecks für die 300.000 Bewohnenden freischalten' },
+        { id: 'load-diamonds', phase: '24.12. // Beladung', label: 'Kunstdiamanten Verstorbener in strahlengeschützte Kapseln einsetzen' },
+        { id: 'load-wishes', phase: '24.12. // Beladung', label: 'Versiegelte Wunsch-Botschaften & Briefe für Cerys-5 verstauen' },
+        { id: 'load-stones', phase: '24.12. // Beladung', label: 'Kleine Gedenksteine der Familien verladen (Gewichtsbilanz prüfen)' },
+        { id: 'seal-probe', phase: '24.12. // Siegelung', label: 'Ladebucht feierlich versiegeln & Startfreigabe erteilen' },
+        { id: 'transit-year', phase: 'Transit // 1 Jahr', label: 'Flugzeit-Marker bestätigen: Ankunft Erdorbit am 23.12. des Folgejahres' },
+        { id: 'wormhole-return', phase: '23.12. Folgejahr // Sprung', label: 'Wurmloch-Sprungprotokoll vom Erdorbit zurück in den Cerys-5-Orbit hinterlegen' }
+      ];
+
+      // SVG-Platzhalter-Erzeuger (kein externes Asset nötig, sauber downloadbar)
+      function makeSvgDataUrl(title, subtitle, accentHex, tag) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
+          <defs>
+            <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#070d18"/>
+              <stop offset="100%" stop-color="#101f36"/>
+            </linearGradient>
+            <radialGradient id="planet" cx="50%" cy="68%" r="42%">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.75"/>
+              <stop offset="55%" stop-color="#0284c7" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#070d18" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="1200" height="675" fill="url(#bg)"/>
+          <circle cx="600" cy="640" r="390" fill="url(#planet)"/>
+          <ellipse cx="600" cy="365" rx="430" ry="105" fill="none" stroke="${accentHex}" stroke-width="4" stroke-opacity="0.65"/>
+          <ellipse cx="600" cy="365" rx="145" ry="310" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="10 8" stroke-opacity="0.5"/>
+          <rect x="44" y="44" width="1112" height="587" rx="18" fill="none" stroke="${accentHex}" stroke-opacity="0.45" stroke-width="2"/>
+          <text x="84" y="112" fill="${accentHex}" font-family="monospace" font-size="24" letter-spacing="4">${tag}</text>
+          <text x="84" y="168" fill="#f8fafc" font-family="monospace" font-weight="700" font-size="44">${title}</text>
+          <text x="84" y="582" fill="#cbd5e1" font-family="monospace" font-size="22">${subtitle}</text>
+        </svg>`;
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      }
+
+      // Handout-Slots für Rollen & Überblick
+      const HANDOUT_SLOTS = [
+        {
+          id: 'station-cerys5',
+          title: 'Station Cerys-5 & Halo-Ringe',
+          scope: 'overview',
+          meta: '300.000 Bewohnende // Fiktive Kontinente',
+          placeholder: makeSvgDataUrl(
+            'CERYS-5 ORBITAL-RINGE',
+            'Nicht-realistische Sci-Fi-Art // Horizontale & vertikale Gravitationsringe',
+            '#38bdf8',
+            'SLOT 01 // OVERVIEW'
+          )
+        },
+        {
+          id: 'arch-scans',
+          title: 'Archäologische Scans (4 Epochen)',
+          scope: 'arch',
+          meta: 'Ägypten · Maya · Rom/Griechenland · Mittelalter',
+          placeholder: makeSvgDataUrl(
+            'EPOCHEN-SCAN // KOMET & HELFER',
+            'Mustervergleich der vier historischen Fragmente',
+            '#38bdf8',
+            'SLOT 02 // ARCHAEOLOGY'
+          )
+        },
+        {
+          id: 'corp-kr4',
+          title: 'Telemetrie-Log KR4-M-PU5',
+          scope: 'corp',
+          meta: 'Konzern-Freigabe // Erdorbit-Resonanz',
+          placeholder: makeSvgDataUrl(
+            'SIGNAL KR4-M-PU5',
+            'Unklassifizierte Taktung im Erdorbit-Korridor',
+            '#f59e0b',
+            'SLOT 03 // CORPORATE'
+          )
+        },
+        {
+          id: 'home-checklist',
+          title: 'Heimkehr-Sonde HK-2412',
+          scope: 'home',
+          meta: '24.12. Start · 23.12. Erdorbit · Wurmloch',
+          placeholder: makeSvgDataUrl(
+            'FEST DER HEIMKEHR // SONDE',
+            'Kunstdiamanten · Wünsche · Gedenksteine',
+            '#34d399',
+            'SLOT 04 // HOMECOMING'
+          )
+        }
+      ];
+
+      // Laufzeit-State
+      let uploadedImages = {};
+      let checklistState = {};
+      let gmUnlocked = false;
+      let toastTimeout = null;
+
+      function showToast(msg) {
+        const toast = document.getElementById('status-toast');
+        const text = document.getElementById('status-toast-text');
+        text.textContent = msg;
+        toast.classList.remove('hidden');
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => toast.classList.add('hidden'), 3600);
+      }
+
+      function loadState() {
+        try {
+          const savedCheck = JSON.parse(localStorage.getItem(STORAGE_KEYS.checklist) || '{}');
+          if (savedCheck && typeof savedCheck === 'object') checklistState = savedCheck;
+        } catch (err) {
+          checklistState = {};
+        }
+
+        try {
+          const savedUploads = JSON.parse(localStorage.getItem(STORAGE_KEYS.uploads) || '{}');
+          if (savedUploads && typeof savedUploads === 'object') uploadedImages = savedUploads;
+        } catch (err) {
+          uploadedImages = {};
+        }
+
+        gmUnlocked = localStorage.getItem(STORAGE_KEYS.gmUnlocked) === '1';
+      }
+
+      function saveChecklist() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.checklist, JSON.stringify(checklistState));
+        } catch (err) {
+          showToast('Hinweis: Checkliste konnte lokal nicht gespeichert werden.');
+        }
+      }
+
+      function getSlotImage(slot) {
+        return uploadedImages[slot.id] || slot.placeholder;
+      }
+
+      // Tab-Switching
+      function setActiveTab(tabId) {
+        const buttons = document.querySelectorAll('.tab-btn');
+        const panels = document.querySelectorAll('.tab-panel');
+        let validTab = 'overview';
+
+        panels.forEach((p) => {
+          const match = p.id === 'panel-' + tabId;
+          p.classList.toggle('hidden', !match);
+          if (match) validTab = tabId;
+        });
+
+        buttons.forEach((btn) => {
+          const isCurrent = btn.dataset.tab === validTab;
+          btn.classList.remove('tab-active', 'tab-active-amber');
+          if (isCurrent) {
+            btn.classList.add(validTab === 'gm-console' ? 'tab-active-amber' : 'tab-active');
+          }
+        });
+
+        try {
+          localStorage.setItem(STORAGE_KEYS.tab, validTab);
+        } catch (_) {}
+      }
+
+      // Checkliste rendern
+      function renderChecklist() {
+        const container = document.getElementById('checklist-container');
+        const progress = document.getElementById('checklist-progress');
+        container.innerHTML = '';
+
+        let doneCount = 0;
+        CHECKLIST_ITEMS.forEach((item) => {
+          const checked = Boolean(checklistState[item.id]);
+          if (checked) doneCount += 1;
+
+          const row = document.createElement('label');
+          row.className = 'flex items-start gap-3 rounded-xl border border-slate-800 bg-slate-900/70 p-3.5 cursor-pointer transition hover:border-emerald-500/40 min-h-[48px]';
+
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = checked;
+          cb.className = 'mt-1 h-4 w-4 accent-emerald-400 rounded cursor-pointer shrink-0';
+          cb.addEventListener('change', () => {
+            checklistState[item.id] = cb.checked;
+            saveChecklist();
+            renderChecklist();
+          });
+
+          const textWrap = document.createElement('div');
+          textWrap.className = 'space-y-0.5';
+          const phase = document.createElement('div');
+          phase.className = 'text-[11px] font-mono uppercase tracking-wider text-emerald-400';
+          phase.textContent = item.phase;
+
+          const label = document.createElement('div');
+          label.className = `text-sm ${checked ? 'line-through text-slate-500' : 'text-slate-200'}`;
+          label.textContent = item.label;
+
+          textWrap.append(phase, label);
+          row.append(cb, textWrap);
+          container.appendChild(row);
+        });
+
+        progress.textContent = `${doneCount} / ${CHECKLIST_ITEMS.length} erledigt`;
+      }
+
+      // Karten für Galerien bauen
+      function buildSlotCard(slot) {
+        const card = document.createElement('article');
+        card.className = 'rounded-xl border border-slate-800 bg-slate-900/70 overflow-hidden flex flex-col';
+
+        const img = document.createElement('img');
+        img.src = getSlotImage(slot);
+        img.alt = slot.title;
+        img.className = 'aspect-video w-full object-cover cursor-zoom-in border-b border-slate-800';
+        img.addEventListener('click', () => openLightbox(slot));
+
+        const body = document.createElement('div');
+        body.className = 'p-4 flex-1 flex flex-col justify-between gap-3';
+
+        const top = document.createElement('div');
+        const h4 = document.createElement('h4');
+        h4.className = 'text-sm font-mono font-semibold text-white';
+        h4.textContent = slot.title;
+        const meta = document.createElement('p');
+        meta.className = 'text-xs text-slate-400 mt-0.5';
+        meta.textContent = slot.meta;
+        top.append(h4, meta);
+
+        const actions = document.createElement('div');
+        actions.className = 'flex items-center gap-2';
+
+        const zoomBtn = document.createElement('button');
+        zoomBtn.className = 'rounded-lg border border-sky-500/40 bg-sky-950/40 px-3 py-1.5 text-xs font-mono text-sky-200 hover:bg-sky-900/60';
+        zoomBtn.textContent = 'Vollbild';
+        zoomBtn.addEventListener('click', () => openLightbox(slot));
+
+        const dlLink = document.createElement('a');
+        dlLink.href = getSlotImage(slot);
+        dlLink.download = `${slot.id}.${uploadedImages[slot.id] ? 'png' : 'svg'}`;
+        dlLink.className = 'rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-mono text-slate-300 hover:border-slate-500';
+        dlLink.textContent = 'Download';
+
+        actions.append(zoomBtn, dlLink);
+        body.append(top, actions);
+        card.append(img, body);
+        return card;
+      }
+
+      function renderGalleries() {
+        const overview = document.getElementById('gallery-overview');
+        const arch = document.getElementById('gallery-arch');
+        const corp = document.getElementById('gallery-corp');
+        const home = document.getElementById('gallery-home');
+
+        [overview, arch, corp, home].forEach((el) => { el.innerHTML = ''; });
+
+        HANDOUT_SLOTS.forEach((slot) => {
+          overview.appendChild(buildSlotCard(slot));
+          if (slot.scope === 'arch') arch.appendChild(buildSlotCard(slot));
+          if (slot.scope === 'corp') corp.appendChild(buildSlotCard(slot));
+          if (slot.scope === 'home') home.appendChild(buildSlotCard(slot));
+        });
+      }
+
+      function renderSlotManager() {
+        const list = document.getElementById('slot-manager-list');
+        list.innerHTML = '';
+
+        HANDOUT_SLOTS.forEach((slot) => {
+          const box = document.createElement('div');
+          box.className = 'rounded-xl border border-slate-800 bg-slate-950/70 p-3.5 space-y-2.5';
+
+          const title = document.createElement('div');
+          title.className = 'text-xs font-mono font-semibold text-white';
+          title.textContent = `${slot.title} ${uploadedImages[slot.id] ? '(Eigener Upload)' : '(Platzhalter)'}`;
+
+          const input = document.createElement('input');
+          input.type = 'file';
+          input.accept = 'image/*';
+          input.className = 'block w-full text-xs text-slate-300 file:mr-3 file:rounded-lg file:border file:border-sky-500/40 file:bg-sky-950/60 file:px-3 file:py-1.5 file:font-mono file:text-sky-200 hover:file:bg-sky-900/60';
+
+          input.addEventListener('change', () => {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+              const dataUrl = String(reader.result || '');
+              uploadedImages[slot.id] = dataUrl;
+              try {
+                localStorage.setItem(STORAGE_KEYS.uploads, JSON.stringify(uploadedImages));
+                showToast(`Bild für „${slot.title}“ geladen.`);
+              } catch (_) {
+                showToast(`Bild für „${slot.title}“ in dieser Sitzung geladen (zu groß für Cache).`);
+              }
+              renderGalleries();
+              renderSlotManager();
+            };
+            reader.onerror = () => showToast('Datei konnte nicht gelesen werden.');
+            reader.readAsDataURL(file);
+          });
+
+          box.append(title, input);
+          list.appendChild(box);
+        });
+      }
+
+      // Lightbox
+      function openLightbox(slot) {
+        const modal = document.getElementById('lightbox-modal');
+        const img = document.getElementById('lightbox-img');
+        const title = document.getElementById('lightbox-title');
+        const meta = document.getElementById('lightbox-meta');
+        const dl = document.getElementById('lightbox-download');
+
+        const src = getSlotImage(slot);
+        img.src = src;
+        img.alt = slot.title;
+        title.textContent = slot.title;
+        meta.textContent = slot.meta;
+        dl.href = src;
+        dl.download = `${slot.id}.${uploadedImages[slot.id] ? 'png' : 'svg'}`;
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeLightbox() {
+        const modal = document.getElementById('lightbox-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      // GM-Lock UI
+      function syncGmUI() {
+        const lockPanel = document.getElementById('gm-lock-panel');
+        const unlockedPanel = document.getElementById('gm-unlocked-panel');
+        const lockBtn = document.getElementById('gm-lock-btn');
+
+        lockPanel.classList.toggle('hidden', gmUnlocked);
+        unlockedPanel.classList.toggle('hidden', !gmUnlocked);
+        lockBtn.classList.toggle('hidden', !gmUnlocked);
+      }
+
+      // Events initialisieren
+      function bindEvents() {
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+        });
+
+        document.getElementById('jump-to-gm-upload').addEventListener('click', () => {
+          setActiveTab('gm-console');
+          showToast('SL-Konsole geöffnet – PIN SL2412 für Uploads nutzen.');
+        });
+
+        document.getElementById('reset-checklist-btn').addEventListener('click', () => {
+          checklistState = {};
+          saveChecklist();
+          renderChecklist();
+          showToast('Checkliste wurde zurückgesetzt.');
+        });
+
+        document.getElementById('gm-unlock-btn').addEventListener('click', () => {
+          const pin = document.getElementById('gm-pin-input').value.trim();
+          if (pin === GM_PIN) {
+            gmUnlocked = true;
+            try { localStorage.setItem(STORAGE_KEYS.gmUnlocked, '1'); } catch (_) {}
+            syncGmUI();
+            renderSlotManager();
+            showToast('SL-Konsole entsperrt.');
+          } else {
+            showToast('Falscher PIN. Standard-PIN für den Tisch: SL2412.');
+          }
+        });
+
+        document.getElementById('gm-lock-btn').addEventListener('click', () => {
+          gmUnlocked = false;
+          try { localStorage.removeItem(STORAGE_KEYS.gmUnlocked); } catch (_) {}
+          document.getElementById('gm-pin-input').value = '';
+          syncGmUI();
+          showToast('SL-Konsole gesperrt.');
+        });
+
+        document.getElementById('clear-uploaded-images-btn').addEventListener('click', () => {
+          uploadedImages = {};
+          try { localStorage.removeItem(STORAGE_KEYS.uploads); } catch (_) {}
+          renderGalleries();
+          renderSlotManager();
+          showToast('Alle eigenen Uploads wurden entfernt.');
+        });
+
+        document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
+        document.getElementById('lightbox-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'lightbox-modal') closeLightbox();
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') closeLightbox();
+        });
+
+        document.getElementById('toast-close').addEventListener('click', () => {
+          document.getElementById('status-toast').classList.add('hidden');
+        });
+      }
+
+      // Start
+      loadState();
+      bindEvents();
+      renderChecklist();
+      renderGalleries();
+      renderSlotManager();
+      syncGmUI();
+
+      let initialTab = 'overview';
+      try {
+        initialTab = localStorage.getItem(STORAGE_KEYS.tab) || 'overview';
+      } catch (_) {}
+      setActiveTab(initialTab);
+    })();
+  </script>
+</body>
+</html>
